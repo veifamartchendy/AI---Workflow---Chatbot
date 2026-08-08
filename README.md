@@ -27,25 +27,13 @@ The result is a chatbot pipeline capable of:
 | **Lovable** | AI-assisted web app prototyping & deployment |
 
 ---
-
 ## 🏗️ Architecture
 
-```
-User Input
-    │
-    ▼
- n8n Workflow
-    │
-    ├──► Tavily API  ──► Real-time Search Results
-    │                            │
-    └──► OpenRouter API ◄────────┘
-              │
-              ▼
-        LLM Response
-              │
-              ▼
-        Final Output (Chatbot Reply)
-```
+![Architecture diagram](screenshots/architecture-diagram.png)
+
+The workflow branches based on whether a query needs real-time context:
+- **Simple queries** are answered directly by OpenRouter using existing calendar data
+- **Queries needing external info** are first enriched via Tavily's real-time search, then synthesized into a final answer by OpenRouter
 
 ---
 
@@ -56,6 +44,22 @@ User Input
 3. **LLM Routing** — OpenRouter selects and routes the enriched prompt to the best available LLM
 4. **Response** — The final answer is returned to the user via the n8n-orchestrated pipeline
 5. **App Interface** — Lovable was used to prototype a simple front-end web app interface
+
+---
+
+## 💬 Example Usage
+
+Real test queries run against the calendar reminder chatbot, showing both response paths:
+
+**Simple query — answered directly**
+> **User:** Sebutkan jadwal saya hari ini.
+> **Chatbot:** Belajar fisika, latihan drumband.
+
+**Query requiring real-time search**
+> **User:** Apakah ada hari libur selain hari kemerdekaan Indonesia di bulan Agustus?
+> **Chatbot:** Tidak ada.
+
+The first query is answered directly from calendar data. The second requires up-to-date information the LLM doesn't have on its own, so n8n routes it through Tavily's web search before OpenRouter composes the final response.
 
 ---
 
